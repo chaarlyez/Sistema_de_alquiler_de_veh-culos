@@ -497,17 +497,15 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .nav-links a:hover, .nav-links a.activo { color: var(--color-texto); }
 
 /* ---- Hero ---- */
-/* Foto de fondo (auto de lujo) con un degradado oscuro encima, de izquierda a
-   derecha, para que el texto se lea sobre la imagen. */
+/* Fondo del hero: degradado oscuro de marca con un halo champagne sutil a la
+   derecha (donde antes iba la foto del auto). Sin imagen externa, así no depende
+   de un asset ni genera peticiones 404. */
 .hero {
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(90deg, #0f0f12 8%, rgba(15, 15, 18, 0.72) 42%, rgba(15, 15, 18, 0.25) 100%),
-    linear-gradient(180deg, rgba(15, 15, 18, 0.1), rgba(15, 15, 18, 0.55)),
-    url('img/mercedes-gclass.jpg');
-  background-size: cover;
-  background-position: center right;
+    radial-gradient(900px 520px at 82% 28%, rgba(201, 162, 78, 0.16), transparent 62%),
+    linear-gradient(90deg, #0f0f12 0%, #121217 55%, #17171d 100%);
   border-bottom: 1px solid var(--color-borde);
 }
 
