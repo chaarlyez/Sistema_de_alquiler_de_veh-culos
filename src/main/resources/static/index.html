@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeloRent — Reservá tu vehículo</title>
+  <style>
+    :root {
+      --fondo: #0f0f12; --superficie: #1a1a1f; --superficie-2: #141418;
+      --texto: #f3f1ec; --suave: #a5a39c; --borde: #2b2b31; --dorado: #c9a24e;
+      --ok: #3fa66a; --error: #e06a6a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--fondo); color: var(--texto);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5;
+    }
+    header {
+      padding: 16px 20px; border-bottom: 1px solid var(--borde);
+      font-weight: 700; letter-spacing: .3px;
+    }
+    header .punto { color: var(--dorado); }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+    h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+    p.sub { color: var(--suave); margin: 0 0 20px; }
+    .tarjeta {
+      background: var(--superficie); border: 1px solid var(--borde);
+      border-radius: 12px; padding: 18px; margin-bottom: 18px;
+    }
+    label { display: block; font-weight: 600; margin: 10px 0 4px; font-size: .9rem; }
+    input {
+      width: 100%; padding: 11px 12px; border-radius: 8px;
+      background: var(--superficie-2); border: 1px solid var(--borde); color: var(--texto);
+      font-size: 1rem;
+    }
+    input:focus { outline: none; border-color: var(--dorado); }
+    .fila { display: flex; gap: 12px; flex-wrap: wrap; }
+    .fila > div { flex: 1; min-width: 140px; }
+    button {
+      background: var(--dorado); color: #1a1403; border: none; border-radius: 8px;
+      padding: 12px 18px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 14px;
+    }
+    button:disabled { opacity: .5; cursor: default; }
+    .vehiculo {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; margin-top: 10px; cursor: pointer;
+    }
+    .vehiculo.sel { border-color: var(--dorado); background: rgba(201,162,78,.08); }
+    .vehiculo .precio { color: var(--dorado); font-weight: 700; white-space: nowrap; }
+    .vehiculo small { color: var(--suave); }
+    .oculto { display: none; }
+    .aviso { padding: 12px 14px; border-radius: 8px; margin-top: 12px; font-size: .95rem; }
+    .aviso.error { background: rgba(224,106,106,.12); border: 1px solid var(--error); color: #f0b3b3; }
+    .aviso.ok { background: rgba(63,166,106,.12); border: 1px solid var(--ok); color: #b3e6c8; }
+    .conf-dato { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--borde); }
+    .conf-dato span:first-child { color: var(--suave); }
+  </style>
+</head>
+<body>
+<header><span class="punto">V</span> VeloRent · Reserva en línea</header>
+<main>
+  <h1>Reservá tu vehículo</h1>
+  <p class="sub">Elegí las fechas, mirá los autos disponibles y completá tus datos. Sin registro.</p>
+
+  <!-- Paso 1: fechas -->
+  <div class="tarjeta">
+    <div class="fila">
+      <div>
+        <label for="desde">Fecha de inicio</label>
+        <input type="date" id="desde">
+      </div>
+      <div>
+        <label for="hasta">Fecha de fin</label>
+        <input type="date" id="hasta">
+      </div>
+    </div>
+    <button id="btnBuscar">Buscar disponibles</button>
+    <div id="avisoBuscar"></div>
+  </div>
+
+  <!-- Paso 2: resultados + datos -->
+  <div class="tarjeta oculto" id="seccionReserva">
+    <label>Vehículos disponibles</label>
+    <div id="listaVehiculos"></div>
+
+    <label for="nombre" style="margin-top:18px">Nombre *</label>
+    <input id="nombre" autocomplete="given-name">
+    <label for="apellido">Apellido *</label>
+    <input id="apellido" autocomplete="family-name">
+    <label for="documento">Documento * (solo números)</label>
+    <input id="documento" inputmode="numeric">
+    <div class="fila">
+      <div>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email">
+      </div>
+      <div>
+        <label for="telefono">Teléfono</label>
+        <input id="telefono" type="tel" autocomplete="tel">
+      </div>
+    </div>
+    <button id="btnReservar" disabled>Confirmar reserva</button>
+    <div id="avisoReserva"></div>
+  </div>
+
+  <!-- Paso 3: confirmación -->
+  <div class="tarjeta oculto" id="seccionConfirmacion">
+    <div class="aviso ok">¡Reserva registrada! Te esperamos.</div>
+    <div id="detalleConfirmacion" style="margin-top:12px"></div>
+    <button id="btnOtra">Hacer otra reserva</button>
+  </div>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  let vehiculoElegido = null;
+
+  // Fechas por defecto: hoy y hoy + 3 días.
+  const hoy = new Date();
+  const mas3 = new Date(); mas3.setDate(hoy.getDate() + 3);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  $("desde").value = iso(hoy);
+  $("hasta").value = iso(mas3);
+  $("desde").min = iso(hoy);
+
+  function aviso(el, tipo, msg) {
+    el.className = "aviso " + tipo;
+    el.textContent = msg;
+  }
+  function limpiar(el) { el.className = ""; el.textContent = ""; }
+
+  async function leerError(resp) {
+    try { const j = await resp.json(); return j.message || j.error || ("Error " + resp.status); }
+    catch { return "Error " + resp.status; }
+  }
+
+  $("btnBuscar").addEventListener("click", async () => {
+    limpiar($("avisoBuscar"));
+    const desde = $("desde").value, hasta = $("hasta").value;
+    if (!desde || !hasta) { aviso($("avisoBuscar"), "error", "Elegí ambas fechas."); return; }
+    if (hasta <= desde) { aviso($("avisoBuscar"), "error", "La fecha de fin debe ser posterior a la de inicio."); return; }
+
+    try {
+      const resp = await fetch(`/api/public/available-vehicles?startDate=${desde}&endDate=${hasta}`);
+      if (!resp.ok) { aviso($("avisoBuscar"), "error", await leerError(resp)); return; }
+      const vehiculos = await resp.json();
+      renderVehiculos(vehiculos);
+    } catch (e) {
+      aviso($("avisoBuscar"), "error", "No se pudo conectar con el servidor.");
+    }
+  });
+
+  function renderVehiculos(vehiculos) {
+    vehiculoElegido = null;
+    $("btnReservar").disabled = true;
+    const cont = $("listaVehiculos");
+    cont.innerHTML = "";
+    $("seccionConfirmacion").classList.add("oculto");
+
+    if (!vehiculos.length) {
+      $("seccionReserva").classList.remove("oculto");
+      cont.innerHTML = '<div class="aviso error">No hay vehículos disponibles para esas fechas.</div>';
+      $("btnReservar").classList.add("oculto");
+      return;
+    }
+    $("btnReservar").classList.remove("oculto");
+    vehiculos.forEach(v => {
+      const div = document.createElement("div");
+      div.className = "vehiculo";
+      div.innerHTML = `<div><strong>${v.brand} ${v.model}</strong><br>
+        <small>${v.year} · ${v.type}</small></div>
+        <div class="precio">$ ${Number(v.pricePerDay).toLocaleString('es-CO')} / día</div>`;
+      div.addEventListener("click", () => {
+        document.querySelectorAll(".vehiculo").forEach(e => e.classList.remove("sel"));
+        div.classList.add("sel");
+        vehiculoElegido = v.id;
+        $("btnReservar").disabled = false;
+      });
+      cont.appendChild(div);
+    });
+    $("seccionReserva").classList.remove("oculto");
+  }
+
+  $("btnReservar").addEventListener("click", async () => {
+    limpiar($("avisoReserva"));
+    const documento = $("documento").value.trim();
+    if (!$("nombre").value.trim() || !$("apellido").value.trim() || !documento) {
+      aviso($("avisoReserva"), "error", "Completá nombre, apellido y documento."); return;
+    }
+    if (!/^\d+$/.test(documento)) {
+      aviso($("avisoReserva"), "error", "El documento debe tener solo números."); return;
+    }
+    if (!vehiculoElegido) { aviso($("avisoReserva"), "error", "Elegí un vehículo."); return; }
+
+    const cuerpo = {
+      vehicle: { id: vehiculoElegido },
+      customer: {
+        firstName: $("nombre").value.trim(),
+        lastName: $("apellido").value.trim(),
+        documentNumber: documento,
+        email: $("email").value.trim() || null,
+        phone: $("telefono").value.trim() || null
+      },
+      startDate: $("desde").value,
+      endDate: $("hasta").value
+    };
+    try {
+      const resp = await fetch("/api/public/reservations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cuerpo)
+      });
+      if (!resp.ok) { aviso($("avisoReserva"), "error", await leerError(resp)); return; }
+      const r = await resp.json();
+      mostrarConfirmacion(r);
+    } catch (e) {
+      aviso($("avisoReserva"), "error", "No se pudo conectar con el servidor.");
+    }
+  });
+
+  function mostrarConfirmacion(r) {
+    $("detalleConfirmacion").innerHTML = `
+      <div class="conf-dato"><span>N° de reserva</span><span>#${r.id}</span></div>
+      <div class="conf-dato"><span>Vehículo</span><span>${r.vehicle.brand} ${r.vehicle.model}</span></div>
+      <div class="conf-dato"><span>A nombre de</span><span>${r.customer.firstName} ${r.customer.lastName}</span></div>
+      <div class="conf-dato"><span>Desde</span><span>${r.startDate}</span></div>
+      <div class="conf-dato"><span>Hasta</span><span>${r.endDate}</span></div>
+      <div class="conf-dato"><span>Estado</span><span>${r.status}</span></div>`;
+    $("seccionReserva").classList.add("oculto");
+    $("seccionConfirmacion").classList.remove("oculto");
+  }
+
+  $("btnOtra").addEventListener("click", () => {
+    $("seccionConfirmacion").classList.add("oculto");
+    $("listaVehiculos").innerHTML = "";
+    ["nombre","apellido","documento","email","telefono"].forEach(id => $(id).value = "");
+  });
+</script>
+</body>
+</html>
