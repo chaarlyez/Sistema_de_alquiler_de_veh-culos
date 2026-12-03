@@ -9,7 +9,7 @@ al cerrar cada fase.
 | 2 | Requerimientos | Identificar y documentar requerimientos funcionales y no funcionales. Definir reglas de negocio y criterios de aceptación. | Documento de requerimientos | ✅ Cerrada |
 | 3 | Diagramas UML | Modelar el sistema a partir de los requerimientos. Casos de uso, clases, secuencia, actividades. | Diagramas UML | ✅ Cerrada |
 | 4 | Base de datos | Identificar entidades, atributos y relaciones. Modelo conceptual, lógico y físico. Script SQL. | Modelo ER/UML + Script de BD | ✅ Cerrada |
-| 5 | Mockup / Prototipo | Diseñar interfaces principales y flujo de navegación. Validar experiencia antes de programar. | Mockup/prototipo navegable | 🟡 En curso |
+| 5 | Mockup / Prototipo | Diseñar interfaces principales y flujo de navegación. Validar experiencia antes de programar. | Mockup/prototipo navegable | ✅ Cerrada |
 | 6 | Programa funcional | Seleccionar tecnologías, desarrollar funcionalidades prioritarias, integrar frontend, backend y BD, pruebas. | MVP funcional | ⬜ Pendiente |
 
 ## Decisiones que aplican a todas las fases
@@ -100,9 +100,14 @@ demás. Ver alcance, base común, organización del equipo y entregables de cada
 
 | Parte | Integrante | Pantallas | Estado |
 |---|---|---|---|
-| 1 | Johann-Tafur | E1 Vehículos + E2 Clientes | ✅ Entregada en `main`; capturas y validación de la integración entregadas |
-| 2 | chaarlyez | Base común (estilos y plantillas, ✅ hecha) + E3 Reservas + E5 formulario público de reserva | 🟡 Entregada en `main`, pendiente de validar |
-| 3 | mariocardona970546 | E4 Alquileres + integración final del prototipo | 🟡 Alquileres en `main`; integración final entregada, pendiente de validar |
+| 1 | Johann-Tafur | E1 Vehículos + E2 Clientes | ✅ Entregada y validada |
+| 2 | chaarlyez | Base común (estilos y plantillas, ✅ hecha) + E3 Reservas + E5 formulario público de reserva | ✅ Entregada y validada |
+| 3 | mariocardona970546 | E4 Alquileres + integración final del prototipo | ✅ Entregada y validada |
+
+Las 3 partes están integradas en `main` y la revisión de integración
+(`docs/05-mockups/04-revision-integracion.md`) fue validada por los 3 integrantes el 2026-12-02
+(PRs #8 y #9 mergeados). Las decisiones 4 a 12 (reglas de negocio) se acordó resolverlas al
+arrancar la Fase 6. **Fase 5 cerrada.** Se pasa a la Fase 6 (Programa funcional).
 
 ## Cambios posteriores al cierre de fases
 

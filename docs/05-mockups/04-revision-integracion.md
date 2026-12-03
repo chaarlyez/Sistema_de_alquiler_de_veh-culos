@@ -84,5 +84,5 @@ Las propuestas son un punto de partida para decidir rápido; ninguna está aplic
 - [x] Decisiones 4 a 12 resueltas, o acordado resolverlas al arrancar la Fase 6 (acordado por
       los 3 el 2026-12-02: se resuelven al arrancar la Fase 6).
 
-**Fase 5: validada por los 3 integrantes.** Queda cerrada al mergear en `main` las capturas y
-esta validación (PRs #7/#9 y #8).
+**Fase 5: cerrada.** Validada por los 3 integrantes e integrada en `main` con el merge de los
+PRs #9 y #8 (2026-12-02). Las decisiones 4 a 12 se resuelven al arrancar la Fase 6.
