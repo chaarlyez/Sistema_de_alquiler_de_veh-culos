@@ -50,7 +50,7 @@ Las propuestas son un punto de partida para decidir rápido; ninguna está aplic
 |---|---|---|---|
 | 1 | **Nombre en los encabezados**: la página de inicio dice "VeloRent" y el resto "Alquiler de Vehículos". | Usar uno solo en todas las pantallas. | ✅ **Resuelto**: "VeloRent" en todas las pantallas (encabezados y `<title>`). |
 | 2 | **`inicio.html`** tiene estilos dentro del HTML y muestra vehículos que no están en `02-dml.sql`. | Pasar los estilos a `estilos.css` y mostrar los vehículos de los datos de ejemplo. | ✅ **Resuelto**: estilos inline movidos a `estilos.css`; la flota muestra los vehículos de `02-dml.sql` (Fiat Cronos, Toyota Yaris, Toyota Hilux, Ford Ranger; el Fiat Argo RETIRED se oculta por RN15). |
-| 3 | **Capturas de la Parte 1**: faltan las de sus pantallas principales (`00-asignacion.md`, sección 2). | Johann-Tafur las agrega, o las toma quien integra. | |
+| 3 | **Capturas de la Parte 1**: faltan las de sus pantallas principales (`00-asignacion.md`, sección 2). | Johann-Tafur las agrega, o las toma quien integra. | ✅ **Resuelto**: Johann-Tafur subió las capturas de las 4 pantallas principales (375 px y 1280 px, con la marca VeloRent) a `capturas/`, indexadas en la sección 3 de `01-johann-tafur-vehiculos-clientes.md`. |
 
 ### Reglas para definir antes de programar (Fase 6)
 
@@ -68,13 +68,15 @@ Las propuestas son un punto de partida para decidir rápido; ninguna está aplic
 
 ## 5. Validación del equipo
 
-- [ ] **Johann-Tafur**: revisó las correcciones sobre sus pantallas (sección 2) y el prototipo en
-      375 px y 1280 px.
+- [x] **Johann-Tafur**: revisó las correcciones sobre sus pantallas (sección 2) y el prototipo en
+      375 px y 1280 px (2026-12-02): las 14 pantallas de la Parte 1 sin desborde ni links rotos,
+      y `vehiculos-alta`, `clientes-alta` y `vehiculos-disponibilidad` bloquean el envío con
+      campos vacíos, documento con puntos o fecha *hasta* anterior a *desde*.
 - [x] **chaarlyez**: revisó que su parte siga igual y el prototipo en 375 px y 1280 px
       (2026-11-26, comentario en el PR #4).
 - [x] **mariocardona970546**: revisó el prototipo en 375 px y 1280 px, recorriendo los 4
       recorridos guiados (2026-12-02).
-- [ ] Decisiones 1 a 3 resueltas.
+- [x] Decisiones 1 a 3 resueltas.
 - [ ] Decisiones 4 a 12 resueltas, o acordado resolverlas al arrancar la Fase 6.
 
 **Fase 5: pendiente de cierre.**
