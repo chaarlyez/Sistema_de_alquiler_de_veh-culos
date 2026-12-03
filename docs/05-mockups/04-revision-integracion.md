@@ -70,8 +70,10 @@ Las propuestas son un punto de partida para decidir rápido; ninguna está aplic
 
 - [ ] **Johann-Tafur**: revisó las correcciones sobre sus pantallas (sección 2) y el prototipo en
       375 px y 1280 px.
-- [ ] **chaarlyez**: revisó que su parte siga igual y el prototipo en 375 px y 1280 px.
-- [ ] **mariocardona970546**: revisó el prototipo en 375 px y 1280 px.
+- [x] **chaarlyez**: revisó que su parte siga igual y el prototipo en 375 px y 1280 px
+      (2026-11-26, comentario en el PR #4).
+- [x] **mariocardona970546**: revisó el prototipo en 375 px y 1280 px, recorriendo los 4
+      recorridos guiados (2026-12-02).
 - [ ] Decisiones 1 a 3 resueltas.
 - [ ] Decisiones 4 a 12 resueltas, o acordado resolverlas al arrancar la Fase 6.
 
