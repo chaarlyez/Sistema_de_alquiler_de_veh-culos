@@ -19,5 +19,6 @@ target/
 Thumbs.db
 
 ### Config con datos sensibles ###
+application.properties
 application-local.properties
 .env
