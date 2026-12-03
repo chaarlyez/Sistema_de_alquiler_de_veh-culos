@@ -54,6 +54,10 @@ Las propuestas son un punto de partida para decidir rápido; ninguna está aplic
 
 ### Reglas para definir antes de programar (Fase 6)
 
+> **Acordado por los 3 integrantes (2026-12-02)**: estas reglas se resuelven al arrancar la
+> Fase 6, antes de programar la funcionalidad que afectan. Las propuestas quedan como punto de
+> partida.
+
 | # | Tema | Propuesta | Decisión |
 |---|---|---|---|
 | 4 | **Alquiler directo de un vehículo con reserva de otro cliente**: ninguna regla lo impide, y como el alquiler no tiene fecha de fin, el vehículo podría no volver a tiempo. | Mostrar una advertencia con la próxima reserva y exigir que el empleado confirme. | |
@@ -77,6 +81,8 @@ Las propuestas son un punto de partida para decidir rápido; ninguna está aplic
 - [x] **mariocardona970546**: revisó el prototipo en 375 px y 1280 px, recorriendo los 4
       recorridos guiados (2026-12-02).
 - [x] Decisiones 1 a 3 resueltas.
-- [ ] Decisiones 4 a 12 resueltas, o acordado resolverlas al arrancar la Fase 6.
+- [x] Decisiones 4 a 12 resueltas, o acordado resolverlas al arrancar la Fase 6 (acordado por
+      los 3 el 2026-12-02: se resuelven al arrancar la Fase 6).
 
-**Fase 5: pendiente de cierre.**
+**Fase 5: validada por los 3 integrantes.** Queda cerrada al mergear en `main` las capturas y
+esta validación (PRs #7/#9 y #8).
