@@ -127,11 +127,17 @@ dado de baja (RN16).
 
 ## 3. Capturas
 
-Pendientes de tomar (375 px y 1280 px) para las 4 pantallas principales
-(`vehiculos-listado.html`, `vehiculos-alta.html`, `clientes-listado.html`, `clientes-alta.html`)
-y guardar en `docs/05-mockups/capturas/`, con el nombre de la pantalla y el sufijo
-`-movil.png` / `-web.png` (sección 2.3 de la asignación). Se completan en un commit aparte una vez
-revisado el prototipo en el navegador.
+Capturas de página completa de las 4 pantallas principales, en móvil (375 px) y web (1280 px),
+guardadas en `docs/05-mockups/capturas/` con el nombre de la pantalla y el sufijo
+`-movil.png` / `-web.png` (sección 2.3 de la asignación). Se tomaron con la marca VeloRent ya
+aplicada (decisión 1 de `04-revision-integracion.md`).
+
+| Pantalla | Móvil (375 px) | Web (1280 px) |
+|---|---|---|
+| `vehiculos-listado.html` | [`vehiculos-listado-movil.png`](capturas/vehiculos-listado-movil.png) | [`vehiculos-listado-web.png`](capturas/vehiculos-listado-web.png) |
+| `vehiculos-alta.html` | [`vehiculos-alta-movil.png`](capturas/vehiculos-alta-movil.png) | [`vehiculos-alta-web.png`](capturas/vehiculos-alta-web.png) |
+| `clientes-listado.html` | [`clientes-listado-movil.png`](capturas/clientes-listado-movil.png) | [`clientes-listado-web.png`](capturas/clientes-listado-web.png) |
+| `clientes-alta.html` | [`clientes-alta-movil.png`](capturas/clientes-alta-movil.png) | [`clientes-alta-web.png`](capturas/clientes-alta-web.png) |
 
 ## 4. Diagrama de navegación
 
@@ -207,10 +213,12 @@ otras partes.
 
 ## 5. Qué falta validar
 
-- [ ] Revisar el prototipo en el navegador a 375 px y 1280 px (las 14 pantallas de esta parte).
-- [ ] Tomar las capturas de las 4 pantallas principales (sección 3) y subirlas.
-- [ ] Confirmar con chaarlyez que los links hacia `reservas-listado.html` usan el nombre de
-      pantalla de entrada correcto una vez que su parte esté en `main`.
-- [ ] Confirmar con mariocardona970546 que `alquileres-historial.html` es el nombre final de esa
-      pantalla antes de la integración.
-- [ ] Completar la fila de la Parte 1 en `docs/05-mockups/fuentes/README.md`.
+- [x] Revisar el prototipo en el navegador a 375 px y 1280 px (las 14 pantallas de esta parte):
+      ninguna se desborda hacia el costado y ningún link lleva a un archivo inexistente
+      (2026-12-02).
+- [x] Tomar las capturas de las 4 pantallas principales (sección 3) y subirlas.
+- [x] Links hacia la Parte 2: *Reservar* desde la disponibilidad lleva a `reservas-nueva.html`
+      (corrección de la integración, `04-revision-integracion.md` sección 2).
+- [x] Links hacia la Parte 3: `alquileres-historial.html` y `alquileres-historial-vacio.html`
+      existen con ese nombre en la integración final.
+- [x] Completar la fila de la Parte 1 en `docs/05-mockups/fuentes/README.md`.
