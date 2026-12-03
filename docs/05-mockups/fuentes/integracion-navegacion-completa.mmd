@@ -1,10 +1,10 @@
 flowchart TD
-    IDX(["index.html<br/>entrada del prototipo"])
+    IDX(["mapa-prototipo.html<br/>mapa del prototipo"])
     IDX --> INI
     IDX --> MENU
 
     subgraph PUB["Sitio público (cliente) · Parte 2"]
-        INI["Página de inicio<br/>inicio"] -->|Reservar| PB["1 · Fechas<br/>reserva-publica-buscar"]
+        INI["Página de inicio<br/>index"] -->|Reservar| PB["1 · Fechas<br/>reserva-publica-buscar"]
         PB --> PR["Vehículos disponibles<br/>reserva-publica-resultados"]
         PR --> PD["2 · Tus datos<br/>reserva-publica-datos"]
         PD --> PC["3 · Comprobante<br/>reserva-publica-confirmacion"]
