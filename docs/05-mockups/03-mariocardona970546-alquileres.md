@@ -287,9 +287,9 @@ en el PR):
 | `vehiculos-disponibilidad.html` (Parte 1) | *Reservar* lleva a `reservas-nueva.html` en vez de al listado de reservas. | Desde un vehículo disponible, lo esperable es crear la reserva. |
 | `clientes-listado.html` (Parte 1) | El *Historial* de Diego Ramírez lleva a `alquileres-historial-vacio.html`. | Esa pantalla muestra justo a Diego, inactivo y sin alquileres (RF41); antes abría el historial de Martín Gómez. |
 | `01-johann-tafur-vehiculos-clientes.md` y `parte1-navegacion-vehiculos-clientes.mmd` (Parte 1) | Descripción y diagrama actualizados con los dos links anteriores. | La fuente y el bloque embebido tienen que coincidir con las pantallas. |
-| `index.html` | Se ordenó (había una sección repetida y un comentario viejo) y se agregaron **recorridos guiados** para presentar el prototipo. | Ver 4.3. |
+| `index.html` (hoy `mapa-prototipo.html`) | Se ordenó (había una sección repetida y un comentario viejo) y se agregaron **recorridos guiados** para presentar el prototipo. | Ver 4.3. |
 
-### 4.3 Recorridos guiados (`index.html`)
+### 4.3 Recorridos guiados (`mapa-prototipo.html`)
 
 Cuatro recorridos que cruzan las 3 partes con los mismos datos de ejemplo:
 
@@ -312,12 +312,12 @@ en el sitio público aparece en el back-office.
 
 ```mermaid
 flowchart TD
-    IDX(["index.html<br/>entrada del prototipo"])
+    IDX(["mapa-prototipo.html<br/>mapa del prototipo"])
     IDX --> INI
     IDX --> MENU
 
     subgraph PUB["Sitio público (cliente) · Parte 2"]
-        INI["Página de inicio<br/>inicio"] -->|Reservar| PB["1 · Fechas<br/>reserva-publica-buscar"]
+        INI["Página de inicio<br/>index"] -->|Reservar| PB["1 · Fechas<br/>reserva-publica-buscar"]
         PB --> PR["Vehículos disponibles<br/>reserva-publica-resultados"]
         PR --> PD["2 · Tus datos<br/>reserva-publica-datos"]
         PD --> PC["3 · Comprobante<br/>reserva-publica-confirmacion"]
@@ -372,16 +372,15 @@ flowchart TD
     class INI,PB,PR,PD,PC,VL,VA,VB,VD,CL,CA,CB,RL,RN,RC,RLC,RK,AL,AID,AI,AF,AA,AH pantalla
 ```
 
-### 4.5 Para resolver en la revisión de integración
+### 4.5 Resuelto en la revisión de integración
 
-- [ ] **Nombre en los encabezados**: la página de inicio dice "VeloRent" y el resto
-      "Alquiler de Vehículos". Decidir cuál queda (pedido de chaarlyez en el PR #1).
-- [ ] **`inicio.html`** (Parte 2) tiene estilos escritos en el HTML (`style="..."`), que la guía
-      de estilo no permite, y muestra vehículos (BMW Serie 3, Porsche 911…) que no están en
-      `02-dml.sql`. ¿Se pasan los estilos a `estilos.css` y se usan los vehículos de los datos
-      de ejemplo, o se acepta la página de inicio como pieza de marketing?
-- [ ] **Capturas de la Parte 1**: en el roadmap figuran como pendientes.
-- [ ] Validar `04-revision-integracion.md` entre los 3 y cerrar la fase.
+- [x] **Nombre en los encabezados**: se unificó a **VeloRent** en todas las pantallas (PR #6,
+      incluido en el #9).
+- [x] **Página de inicio**: estilos pasados a `estilos.css` y flota de `02-dml.sql` (PR #6). Con
+      los ajustes del instructor (PR #5, incluido en el #9), la página de inicio pasó a ser
+      `index.html`, y este índice con los recorridos guiados, `mapa-prototipo.html`.
+- [x] **Capturas de la Parte 1**: subidas por Johann-Tafur (PR #7).
+- [x] `04-revision-integracion.md` validado por los 3. **Fase 5 cerrada** (2026-12-02).
 
 ## 5. Qué falta validar
 
