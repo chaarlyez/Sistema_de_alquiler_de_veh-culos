@@ -46,36 +46,38 @@ public class ReservationService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found: " + id));
     }
 
+    /** Vehicles available to reserve for the given range (public form, E5). */
+    public List<Vehicle> findAvailableVehicles(LocalDate startDate, LocalDate endDate) {
+        requireValidRange(startDate, endDate);
+        return vehicleRepository.findAvailable(VehicleStatus.AVAILABLE, ReservationStatus.CANCELLED, startDate, endDate);
+    }
+
     /**
-     * Creates a PENDING reservation after validating dates, vehicle state and availability.
-     * The request body carries the vehicle and customer by id (e.g. {"vehicle":{"id":1}, ...}).
+     * Creates a PENDING reservation for an existing customer (back-office).
+     * The body carries the vehicle and customer by id, e.g. {"vehicle":{"id":1},"customer":{"id":2},...}.
      */
     @Transactional
     public Reservation create(Reservation reservation) {
         Vehicle vehicle = loadVehicle(reservation.getVehicle());
         Customer customer = loadCustomer(reservation.getCustomer());
+        validateReservation(reservation, vehicle);
 
-        LocalDate startDate = reservation.getStartDate();
-        LocalDate endDate = reservation.getEndDate();
-        if (startDate == null || endDate == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "startDate and endDate are required");
-        }
-        // RF26: the end must be after the start.
-        if (!endDate.isAfter(startDate)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "endDate must be after startDate");
-        }
-        // Decision 9: a reservation cannot start in the past.
-        if (startDate.isBefore(LocalDate.now())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "startDate cannot be before today");
-        }
-        // Decision 6: a vehicle in maintenance (or retired) cannot be reserved in the MVP.
-        if (vehicle.getStatus() == VehicleStatus.MAINTENANCE || vehicle.getStatus() == VehicleStatus.RETIRED) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "the vehicle cannot be reserved (maintenance or retired)");
-        }
-        // RN12: no overlapping non-cancelled reservation for the same vehicle.
-        if (reservationRepository.existsOverlapping(vehicle.getId(), ReservationStatus.CANCELLED, startDate, endDate)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "the vehicle is already reserved for those dates");
-        }
+        reservation.setVehicle(vehicle);
+        reservation.setCustomer(customer);
+        reservation.setStatus(ReservationStatus.PENDING);
+        return reservationRepository.save(reservation);
+    }
+
+    /**
+     * Public reservation (E5): the body carries the customer data (not an id) and the vehicle by id.
+     * Decision 12: creating or reactivating the customer and saving the reservation happen in a single
+     * transaction, so a failed reservation never leaves a half-created customer behind.
+     */
+    @Transactional
+    public Reservation createPublic(Reservation reservation) {
+        Customer customer = resolveCustomer(reservation.getCustomer());
+        Vehicle vehicle = loadVehicle(reservation.getVehicle());
+        validateReservation(reservation, vehicle);
 
         reservation.setVehicle(vehicle);
         reservation.setCustomer(customer);
@@ -107,6 +109,70 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
+    // ---- shared validation ----
+
+    private void validateReservation(Reservation reservation, Vehicle vehicle) {
+        LocalDate startDate = reservation.getStartDate();
+        LocalDate endDate = reservation.getEndDate();
+        requireValidRange(startDate, endDate);
+        // Decision 9: a reservation cannot start in the past.
+        if (startDate.isBefore(LocalDate.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "startDate cannot be before today");
+        }
+        // Decision 6: a vehicle in maintenance (or retired) cannot be reserved in the MVP.
+        if (vehicle.getStatus() == VehicleStatus.MAINTENANCE || vehicle.getStatus() == VehicleStatus.RETIRED) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "the vehicle cannot be reserved (maintenance or retired)");
+        }
+        // RN12: no overlapping non-cancelled reservation for the same vehicle.
+        if (reservationRepository.existsOverlapping(vehicle.getId(), ReservationStatus.CANCELLED, startDate, endDate)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "the vehicle is already reserved for those dates");
+        }
+    }
+
+    private void requireValidRange(LocalDate startDate, LocalDate endDate) {
+        if (startDate == null || endDate == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "startDate and endDate are required");
+        }
+        // RF26: the end must be after the start.
+        if (!endDate.isAfter(startDate)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "endDate must be after startDate");
+        }
+    }
+
+    /** Reuses an existing customer by document (reactivating it if inactive) or creates a new one. */
+    private Customer resolveCustomer(Customer incoming) {
+        if (incoming == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "customer data is required");
+        }
+        String document = incoming.getDocumentNumber();
+        if (isBlank(incoming.getFirstName()) || isBlank(incoming.getLastName()) || isBlank(document)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "first name, last name and document number are required");
+        }
+        // Decision 11: the document must contain digits only.
+        if (!document.matches("\\d+")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "document number must contain digits only");
+        }
+        return customerRepository.findByDocumentNumber(document)
+                .map(existing -> {
+                    // Reactivate if it was logically removed (RN15).
+                    if (!existing.isActive()) {
+                        existing.setActive(true);
+                        existing.setDeactivatedAt(null);
+                    }
+                    return existing;
+                })
+                .orElseGet(() -> {
+                    Customer created = new Customer();
+                    created.setFirstName(incoming.getFirstName());
+                    created.setLastName(incoming.getLastName());
+                    created.setDocumentNumber(document);
+                    created.setEmail(incoming.getEmail());
+                    created.setPhone(incoming.getPhone());
+                    created.setActive(true);
+                    return customerRepository.save(created);
+                });
+    }
+
     private Vehicle loadVehicle(Vehicle ref) {
         if (ref == null || ref.getId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "vehicle id is required");
@@ -121,5 +187,9 @@ public class ReservationService {
         }
         return customerRepository.findById(ref.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found: " + ref.getId()));
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 }
