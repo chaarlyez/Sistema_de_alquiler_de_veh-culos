@@ -69,7 +69,8 @@ arrancar su parte apenas llegue sin esperar a nadie. Está en `docs/05-mockups/p
 | `estilos.css` | Estilos compartidos por todas las pantallas, ya responsive (sección 1). |
 | `plantilla.html` | Layout del back-office (encabezado + menú) con un ejemplo de cada patrón común: listado, formulario con error y confirmación de baja. Se copia para cada pantalla nueva. |
 | `plantilla-publica.html` | Layout del formulario público: sin menú, con indicador de pasos. |
-| `index.html` | Punto de entrada del prototipo, con links a la pantalla de entrada de cada sección. |
+| `index.html` | Página de inicio pública (landing VeloRent), raíz del sitio. Hasta el PR #5 se llamaba `inicio.html`. |
+| `mapa-prototipo.html` | Mapa del prototipo: links a la pantalla de entrada de cada sección y recorridos guiados. Hasta el PR #5 era `index.html`. |
 
 Patrones de pantalla del back-office, iguales en las 4 secciones (ver el ejemplo en
 `plantilla.html`):
@@ -89,7 +90,7 @@ Otras convenciones:
   coherentes entre sí y con la base (mismas patentes, mismos clientes, mismos montos).
 - **Nombres de archivo**: `<seccion>-<pantalla>.html`, en minúscula y con guiones (ej.
   `vehiculos-alta.html`, `reservas-cancelar.html`). Las **pantallas de entrada** de cada sección
-  tienen nombre fijo, porque las enlazan el menú y el `index.html`:
+  tienen nombre fijo, porque las enlazan el menú y el `mapa-prototipo.html`:
 
   | Pantalla de entrada | Parte |
   |---|---|
