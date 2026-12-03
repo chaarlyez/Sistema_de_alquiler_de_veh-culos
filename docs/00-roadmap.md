@@ -117,3 +117,16 @@ arrancar la Fase 6. **Fase 5 cerrada.** Se pasa a la Fase 6 (Programa funcional)
 
 Las Fases 1-4 siguen cerradas: el cambio se documentó sobre ellas sin reabrir el resto de su
 contenido, y cada documento afectado tiene su ítem de checklist ya marcado.
+
+## Fase 6 — división del trabajo
+
+A diferencia de las fases anteriores (reparto parejo), la Fase 6 se divide en una **parte principal**
+(el núcleo del sistema) y dos **suplementarias** (módulos CRUD de apoyo). Ver el arranque técnico,
+el alcance de cada parte, las reglas de negocio a resolver y el orden de trabajo en
+`docs/06-programa-funcional/00-asignacion.md`.
+
+| Parte | Integrante | Alcance | Estado |
+|---|---|---|---|
+| Principal | chaarlyez | Arranque técnico + núcleo (Reservas + Alquileres) + formulario público + integración final | ⬜ Por arrancar |
+| Suplementaria 1 | Johann-Tafur | Módulo Vehículos (CRUD + estados + baja lógica) | ⬜ Por arrancar |
+| Suplementaria 2 | mariocardona970546 | Módulo Clientes (CRUD + reactivación + baja lógica) | ⬜ Por arrancar |
