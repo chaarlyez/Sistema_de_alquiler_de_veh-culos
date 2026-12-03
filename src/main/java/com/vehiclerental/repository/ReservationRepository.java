@@ -3,6 +3,7 @@ package com.vehiclerental.repository;
 import com.vehiclerental.model.Reservation;
 import com.vehiclerental.model.ReservationStatus;
 import java.time.LocalDate;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,4 +25,21 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                               @Param("excluded") ReservationStatus excluded,
                               @Param("startDate") LocalDate startDate,
                               @Param("endDate") LocalDate endDate);
+
+    /**
+     * Decision 4: upcoming non-cancelled reservations of the vehicle made by a different customer,
+     * earliest first. Used to warn before a direct rental that could keep the vehicle past a booking.
+     */
+    @Query("""
+            select r from Reservation r
+            where r.vehicle.id = :vehicleId
+              and r.status <> :excluded
+              and r.customer.id <> :customerId
+              and r.startDate >= :fromDate
+            order by r.startDate asc
+            """)
+    List<Reservation> findUpcomingForOtherCustomers(@Param("vehicleId") Long vehicleId,
+                                                    @Param("excluded") ReservationStatus excluded,
+                                                    @Param("customerId") Long customerId,
+                                                    @Param("fromDate") LocalDate fromDate);
 }

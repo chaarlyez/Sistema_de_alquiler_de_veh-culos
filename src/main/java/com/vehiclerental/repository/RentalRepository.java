@@ -8,4 +8,7 @@ public interface RentalRepository extends JpaRepository<Rental, Long> {
 
     // A vehicle cannot start a new rental while it already has one in the given status (ACTIVE).
     boolean existsByVehicleIdAndStatus(Long vehicleId, RentalStatus status);
+
+    // RN04: a reservation can derive into at most one rental.
+    boolean existsByReservationId(Long reservationId);
 }
