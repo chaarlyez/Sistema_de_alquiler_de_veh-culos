@@ -168,13 +168,23 @@ ambigüedad:
 
 ## 7. Deuda técnica aceptada conscientemente en el MVP
 
+> **Actualización (Fase 6, rama de endurecimiento):** varias de estas simplificaciones se saldaron
+> tras la auditoría del instructor del 2026-12-09. El detalle de qué se resolvió y con qué evidencia
+> está en `evaluaciones/remediacion.md`. Se marca abajo con ✅ lo resuelto y se deja el resto como
+> deuda vigente.
+
 Registrar acá lo que se simplificó a propósito, para no perderlo de vista:
-- Sin DTOs: las entidades JPA se exponen directamente como JSON.
+- ✅ ~~Sin DTOs: las entidades JPA se exponen directamente como JSON.~~ Resuelto: DTOs de
+  entrada/salida + `ApiMapper` (paquete `dto`).
 - **Sin autenticación/autorización de ningún tipo** (ni Empleado ni Cliente tienen login) —
-  decisión explícita del usuario del proyecto. El cliente reserva vía un formulario público que
-  pide datos básicos obligatorios (nombre, apellido, documento, email/teléfono) en cada reserva.
-- Sin migraciones formales (Flyway/Liquibase): se usa `ddl-auto=update`.
-- Sin manejo de errores centralizado sofisticado.
+  decisión explícita del usuario del proyecto (RE03). El cliente reserva vía un formulario público
+  que pide datos básicos obligatorios (nombre, apellido, documento, email/teléfono) en cada reserva.
+  Sigue siendo deuda (auth/roles/CSRF, CAPTCHA), pero el formulario público ya tiene rate limiting
+  por IP, y la app cabeceras de seguridad y CORS por orígenes explícitos (ver `evaluaciones/`).
+- ✅ ~~Sin migraciones formales (Flyway/Liquibase): se usa `ddl-auto=update`.~~ Resuelto: Flyway
+  (`db/migration`) con `ddl-auto=validate`.
+- ✅ ~~Sin manejo de errores centralizado sofisticado.~~ Resuelto: `GlobalExceptionHandler`
+  (`@RestControllerAdvice`) con formato `ApiError` estable.
 - Borrado lógico sin eliminación definitiva ni anonimización de datos personales a pedido del
   titular (Ley 25.326). Sería una historia nueva si la empresa lo necesita (ver
   `docs/cambios/01-borrado-logico.md`, sección 5).
@@ -204,7 +214,12 @@ razonamiento del stack). No se van a usar en este proyecto: `engineering:inciden
 
 ## 9. Estado actual
 
-Fase: **5 — Mockup/Prototipo, EN CURSO** 🟡 (ver `docs/00-roadmap.md` para el detalle de las 6 fases).
+Fase: **6 — Programa funcional, EN CURSO** 🟡. Fases 1–5 cerradas (ver `docs/00-roadmap.md`).
+
+> Para el estado operativo actual (cómo levantar, endpoints, pruebas, seguridad) ver el `README.md`
+> de la raíz y `docs/06-programa-funcional/`. El paquete Java ya se renombró a inglés
+> (`com.vehiclerental`), como estaba previsto para la Fase 6. El bloque histórico de abajo se
+> conserva como bitácora de las fases de documentación.
 
 Hecho:
 - Definido el stack y las convenciones técnicas (este archivo) — se van a aplicar recién en la
