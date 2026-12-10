@@ -3,12 +3,19 @@ package com.vehiclerental.repository;
 import com.vehiclerental.model.Reservation;
 import com.vehiclerental.model.ReservationStatus;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
+
+    // RF46: un vehiculo con reservas PENDING o CONFIRMED no se puede dar de baja.
+    boolean existsByVehicleIdAndStatusIn(Long vehicleId, Collection<ReservationStatus> statuses);
+
+    // Un cliente con reservas PENDING o CONFIRMED no se puede dar de baja.
+    boolean existsByCustomerIdAndStatusIn(Long customerId, Collection<ReservationStatus> statuses);
 
     /**
      * RN12: tells whether the vehicle already has a non-cancelled reservation whose date range
