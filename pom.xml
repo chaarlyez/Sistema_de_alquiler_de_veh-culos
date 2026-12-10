@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <!-- Verificar la ultima version estable de Spring Boot al momento de instalar dependencias -->
+        <!-- Version fijada (pinned) para builds reproducibles. Al actualizar, mover a la ultima 3.x estable. -->
         <version>3.3.5</version>
         <relativePath/>
     </parent>
@@ -48,6 +48,16 @@
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
+        </dependency>
+
+        <!-- Migraciones de base de datos versionadas y reproducibles (reemplaza ddl-auto=update) -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
         <!-- Testing (JUnit, Mockito, etc.) -->
