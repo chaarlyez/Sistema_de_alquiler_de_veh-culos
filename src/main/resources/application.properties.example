@@ -1,18 +1,40 @@
-# Copiar este archivo como application.properties (o application-local.properties)
-# y completar con los datos reales. application.properties NO se sube al repo si tiene credenciales.
+# Copiar este archivo como application.properties (o application-local.properties) y completar.
+# application.properties NO se sube al repo (esta en .gitignore).
+#
+# Las credenciales se leen de variables de entorno con un valor por defecto para desarrollo local
+# (sintaxis ${VAR:valor_por_defecto}). En produccion se DEBEN definir DB_USERNAME y DB_PASSWORD
+# como variables de entorno y nunca dejar las de ejemplo (hallazgo SEC-05).
 
 spring.application.name=sistema-alquiler-vehiculos
 
 # Conexion a PostgreSQL
-spring.datasource.url=jdbc:postgresql://localhost:5432/alquiler_vehiculos
-spring.datasource.username=postgres
-spring.datasource.password=postgres
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/alquiler_vehiculos}
+spring.datasource.username=${DB_USERNAME:postgres}
+spring.datasource.password=${DB_PASSWORD:postgres}
 
-# Hibernate/JPA
-# update: en desarrollo, para que cree/actualice las tablas automaticamente segun las entidades.
-# Mas adelante, cuando el modelo este estable, conviene migrar a scripts de migracion (Flyway) en vez de "update".
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
+# Migraciones: Flyway crea y versiona el esquema (src/main/resources/db/migration).
+# Hibernate solo VALIDA que las entidades coincidan con el esquema; nunca lo altera (hallazgo SEC-04/DBA-02).
+spring.flyway.enabled=true
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.show-sql=false
+spring.jpa.open-in-view=false
 
 server.port=8080
+
+# Limites de recursos para resistir rafagas sin agotar el servidor (hallazgos SEC-06/SEC-08, prueba D-11).
+server.tomcat.threads.max=100
+server.tomcat.accept-count=50
+server.tomcat.connection-timeout=5s
+spring.datasource.hikari.maximum-pool-size=10
+spring.datasource.hikari.connection-timeout=10000
+spring.datasource.hikari.validation-timeout=5000
+
+# Tamano maximo de request para el formulario publico (evita payloads gigantes).
+server.tomcat.max-swallow-size=2MB
+spring.servlet.multipart.max-request-size=2MB
+
+# Origenes permitidos para CORS (coma-separados). En produccion, poner el dominio real del front.
+app.cors.allowed-origins=${CORS_ORIGINS:http://localhost:8080}
+
+# Rate limiting del formulario publico (hallazgo SEC-03, prueba D-01): peticiones por minuto por IP.
+app.ratelimit.public.requests-per-minute=${PUBLIC_RATE_LIMIT:10}

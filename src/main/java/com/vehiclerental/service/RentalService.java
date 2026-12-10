@@ -1,5 +1,6 @@
 package com.vehiclerental.service;
 
+import com.vehiclerental.dto.RentalRequest;
 import com.vehiclerental.model.Customer;
 import com.vehiclerental.model.Rental;
 import com.vehiclerental.model.RentalStatus;
@@ -78,9 +79,9 @@ public class RentalService {
      * unless {@code confirmed} is true.
      */
     @Transactional
-    public Rental startDirect(Rental rental, boolean confirmed) {
-        Vehicle vehicle = loadVehicle(rental.getVehicle());
-        Customer customer = loadCustomer(rental.getCustomer());
+    public Rental startDirect(RentalRequest request, boolean confirmed) {
+        Vehicle vehicle = loadVehicle(request.vehicleId());
+        Customer customer = loadCustomer(request.customerId());
         requireVehicleAvailable(vehicle);
 
         if (!confirmed) {
@@ -93,6 +94,7 @@ public class RentalService {
             }
         }
 
+        Rental rental = new Rental();
         rental.setReservation(null);
         rental.setVehicle(vehicle);
         rental.setCustomer(customer);
@@ -169,19 +171,13 @@ public class RentalService {
         return pricePerDay.multiply(BigDecimal.valueOf(days));
     }
 
-    private Vehicle loadVehicle(Vehicle ref) {
-        if (ref == null || ref.getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "vehicle id is required");
-        }
-        return vehicleRepository.findById(ref.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vehicle not found: " + ref.getId()));
+    private Vehicle loadVehicle(Long id) {
+        return vehicleRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vehicle not found: " + id));
     }
 
-    private Customer loadCustomer(Customer ref) {
-        if (ref == null || ref.getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "customer id is required");
-        }
-        return customerRepository.findById(ref.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found: " + ref.getId()));
+    private Customer loadCustomer(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found: " + id));
     }
 }

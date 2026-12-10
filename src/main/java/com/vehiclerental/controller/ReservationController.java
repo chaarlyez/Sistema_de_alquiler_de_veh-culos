@@ -1,10 +1,14 @@
 package com.vehiclerental.controller;
 
-import com.vehiclerental.model.Reservation;
+import com.vehiclerental.dto.ApiMapper;
+import com.vehiclerental.dto.ReservationRequest;
+import com.vehiclerental.dto.ReservationResponse;
 import com.vehiclerental.service.ReservationService;
+import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,29 +27,28 @@ public class ReservationController {
     }
 
     @GetMapping
-    public List<Reservation> list() {
-        return reservationService.findAll();
+    public List<ReservationResponse> list() {
+        return reservationService.findAll().stream().map(ApiMapper::toReservationResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public Reservation get(@PathVariable Long id) {
-        return reservationService.findById(id);
+    public ReservationResponse get(@PathVariable Long id) {
+        return ApiMapper.toReservationResponse(reservationService.findById(id));
     }
 
-    // Body carries the vehicle and customer by id, e.g. {"vehicle":{"id":1},"customer":{"id":2},...}.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Reservation create(@RequestBody Reservation reservation) {
-        return reservationService.create(reservation);
+    public ReservationResponse create(@Valid @RequestBody ReservationRequest request) {
+        return ApiMapper.toReservationResponse(reservationService.create(request));
     }
 
-    @PostMapping("/{id}/confirm")
-    public Reservation confirm(@PathVariable Long id) {
-        return reservationService.confirm(id);
+    @PatchMapping("/{id}/confirm")
+    public ReservationResponse confirm(@PathVariable Long id) {
+        return ApiMapper.toReservationResponse(reservationService.confirm(id));
     }
 
-    @PostMapping("/{id}/cancel")
-    public Reservation cancel(@PathVariable Long id) {
-        return reservationService.cancel(id);
+    @PatchMapping("/{id}/cancel")
+    public ReservationResponse cancel(@PathVariable Long id) {
+        return ApiMapper.toReservationResponse(reservationService.cancel(id));
     }
 }

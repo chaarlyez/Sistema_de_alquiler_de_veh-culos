@@ -1,8 +1,11 @@
 package com.vehiclerental.controller;
 
-import com.vehiclerental.model.Reservation;
-import com.vehiclerental.model.Vehicle;
+import com.vehiclerental.dto.ApiMapper;
+import com.vehiclerental.dto.AvailableVehicleResponse;
+import com.vehiclerental.dto.PublicReservationRequest;
+import com.vehiclerental.dto.PublicReservationResponse;
 import com.vehiclerental.service.ReservationService;
+import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -17,6 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Public endpoints used by the customer reservation form (E5). No authentication (MVP).
+ * Rate limited per IP by RateLimitFilter (SEC-03); responses are neutral DTOs that never expose
+ * other customers' data nor whether a document already exists (SEC-02).
  */
 @RestController
 @RequestMapping("/api/public")
@@ -29,17 +34,16 @@ public class PublicController {
     }
 
     @GetMapping("/available-vehicles")
-    public List<Vehicle> availableVehicles(
+    public List<AvailableVehicleResponse> availableVehicles(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
-        return reservationService.findAvailableVehicles(startDate, endDate);
+        return reservationService.findAvailableVehicles(startDate, endDate).stream()
+                .map(ApiMapper::toAvailableVehicleResponse).toList();
     }
 
-    // Body carries the customer data and the vehicle by id, e.g.
-    // {"vehicle":{"id":1},"customer":{"firstName":"...","documentNumber":"..."},"startDate":"...","endDate":"..."}.
     @PostMapping("/reservations")
     @ResponseStatus(HttpStatus.CREATED)
-    public Reservation reserve(@RequestBody Reservation reservation) {
-        return reservationService.createPublic(reservation);
+    public PublicReservationResponse reserve(@Valid @RequestBody PublicReservationRequest request) {
+        return ApiMapper.toPublicReservationResponse(reservationService.createPublic(request));
     }
 }

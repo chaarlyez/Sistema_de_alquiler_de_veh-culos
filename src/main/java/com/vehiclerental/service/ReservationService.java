@@ -1,5 +1,7 @@
 package com.vehiclerental.service;
 
+import com.vehiclerental.dto.PublicReservationRequest;
+import com.vehiclerental.dto.ReservationRequest;
 import com.vehiclerental.model.Customer;
 import com.vehiclerental.model.Reservation;
 import com.vehiclerental.model.ReservationStatus;
@@ -18,6 +20,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Business rules for reservations: a customer books a vehicle for a date range.
+ * Overlap (RN12) is checked here and also enforced by the database (EXCLUDE constraint), so two
+ * concurrent requests cannot both succeed (the second fails the unique/exclusion constraint).
  */
 @Service
 public class ReservationService {
@@ -52,20 +56,12 @@ public class ReservationService {
         return vehicleRepository.findAvailable(VehicleStatus.AVAILABLE, ReservationStatus.CANCELLED, startDate, endDate);
     }
 
-    /**
-     * Creates a PENDING reservation for an existing customer (back-office).
-     * The body carries the vehicle and customer by id, e.g. {"vehicle":{"id":1},"customer":{"id":2},...}.
-     */
+    /** Creates a PENDING reservation for an existing customer (back-office). */
     @Transactional
-    public Reservation create(Reservation reservation) {
-        Vehicle vehicle = loadVehicle(reservation.getVehicle());
-        Customer customer = loadCustomer(reservation.getCustomer());
-        validateReservation(reservation, vehicle);
-
-        reservation.setVehicle(vehicle);
-        reservation.setCustomer(customer);
-        reservation.setStatus(ReservationStatus.PENDING);
-        return reservationRepository.save(reservation);
+    public Reservation create(ReservationRequest request) {
+        Vehicle vehicle = loadVehicle(request.vehicleId());
+        Customer customer = loadCustomer(request.customerId());
+        return persist(vehicle, customer, request.startDate(), request.endDate());
     }
 
     /**
@@ -74,15 +70,10 @@ public class ReservationService {
      * transaction, so a failed reservation never leaves a half-created customer behind.
      */
     @Transactional
-    public Reservation createPublic(Reservation reservation) {
-        Customer customer = resolveCustomer(reservation.getCustomer());
-        Vehicle vehicle = loadVehicle(reservation.getVehicle());
-        validateReservation(reservation, vehicle);
-
-        reservation.setVehicle(vehicle);
-        reservation.setCustomer(customer);
-        reservation.setStatus(ReservationStatus.PENDING);
-        return reservationRepository.save(reservation);
+    public Reservation createPublic(PublicReservationRequest request) {
+        Customer customer = resolveCustomer(request);
+        Vehicle vehicle = loadVehicle(request.vehicleId());
+        return persist(vehicle, customer, request.startDate(), request.endDate());
     }
 
     @Transactional
@@ -109,11 +100,20 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
-    // ---- shared validation ----
+    // ---- shared logic ----
 
-    private void validateReservation(Reservation reservation, Vehicle vehicle) {
-        LocalDate startDate = reservation.getStartDate();
-        LocalDate endDate = reservation.getEndDate();
+    private Reservation persist(Vehicle vehicle, Customer customer, LocalDate startDate, LocalDate endDate) {
+        validate(vehicle, startDate, endDate);
+        Reservation reservation = new Reservation();
+        reservation.setVehicle(vehicle);
+        reservation.setCustomer(customer);
+        reservation.setStartDate(startDate);
+        reservation.setEndDate(endDate);
+        reservation.setStatus(ReservationStatus.PENDING);
+        return reservationRepository.save(reservation);
+    }
+
+    private void validate(Vehicle vehicle, LocalDate startDate, LocalDate endDate) {
         requireValidRange(startDate, endDate);
         // Decision 9: a reservation cannot start in the past.
         if (startDate.isBefore(LocalDate.now())) {
@@ -140,19 +140,8 @@ public class ReservationService {
     }
 
     /** Reuses an existing customer by document (reactivating it if inactive) or creates a new one. */
-    private Customer resolveCustomer(Customer incoming) {
-        if (incoming == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "customer data is required");
-        }
-        String document = incoming.getDocumentNumber();
-        if (isBlank(incoming.getFirstName()) || isBlank(incoming.getLastName()) || isBlank(document)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "first name, last name and document number are required");
-        }
-        // Decision 11: the document must contain digits only.
-        if (!document.matches("\\d+")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "document number must contain digits only");
-        }
-        return customerRepository.findByDocumentNumber(document)
+    private Customer resolveCustomer(PublicReservationRequest request) {
+        return customerRepository.findByDocumentNumber(request.documentNumber())
                 .map(existing -> {
                     // Reactivate if it was logically removed (RN15).
                     if (!existing.isActive()) {
@@ -163,33 +152,23 @@ public class ReservationService {
                 })
                 .orElseGet(() -> {
                     Customer created = new Customer();
-                    created.setFirstName(incoming.getFirstName());
-                    created.setLastName(incoming.getLastName());
-                    created.setDocumentNumber(document);
-                    created.setEmail(incoming.getEmail());
-                    created.setPhone(incoming.getPhone());
+                    created.setFirstName(request.firstName());
+                    created.setLastName(request.lastName());
+                    created.setDocumentNumber(request.documentNumber());
+                    created.setEmail(request.email());
+                    created.setPhone(request.phone());
                     created.setActive(true);
                     return customerRepository.save(created);
                 });
     }
 
-    private Vehicle loadVehicle(Vehicle ref) {
-        if (ref == null || ref.getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "vehicle id is required");
-        }
-        return vehicleRepository.findById(ref.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vehicle not found: " + ref.getId()));
+    private Vehicle loadVehicle(Long id) {
+        return vehicleRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vehicle not found: " + id));
     }
 
-    private Customer loadCustomer(Customer ref) {
-        if (ref == null || ref.getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "customer id is required");
-        }
-        return customerRepository.findById(ref.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found: " + ref.getId()));
-    }
-
-    private boolean isBlank(String value) {
-        return value == null || value.isBlank();
+    private Customer loadCustomer(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found: " + id));
     }
 }

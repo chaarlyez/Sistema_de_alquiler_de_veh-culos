@@ -1,10 +1,14 @@
 package com.vehiclerental.controller;
 
-import com.vehiclerental.model.Rental;
+import com.vehiclerental.dto.ApiMapper;
+import com.vehiclerental.dto.RentalRequest;
+import com.vehiclerental.dto.RentalResponse;
 import com.vehiclerental.service.RentalService;
+import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,38 +28,38 @@ public class RentalController {
     }
 
     @GetMapping
-    public List<Rental> list() {
-        return rentalService.findAll();
+    public List<RentalResponse> list() {
+        return rentalService.findAll().stream().map(ApiMapper::toRentalResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public Rental get(@PathVariable Long id) {
-        return rentalService.findById(id);
+    public RentalResponse get(@PathVariable Long id) {
+        return ApiMapper.toRentalResponse(rentalService.findById(id));
     }
 
     // Starts a rental from an existing reservation.
     @PostMapping("/from-reservation/{reservationId}")
     @ResponseStatus(HttpStatus.CREATED)
-    public Rental startFromReservation(@PathVariable Long reservationId) {
-        return rentalService.startFromReservation(reservationId);
+    public RentalResponse startFromReservation(@PathVariable Long reservationId) {
+        return ApiMapper.toRentalResponse(rentalService.startFromReservation(reservationId));
     }
 
     // Starts a direct rental. Body carries vehicle and customer by id.
     // confirmed=true proceeds despite an upcoming reservation of another customer (decision 4).
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Rental startDirect(@RequestBody Rental rental,
-                              @RequestParam(defaultValue = "false") boolean confirmed) {
-        return rentalService.startDirect(rental, confirmed);
+    public RentalResponse startDirect(@Valid @RequestBody RentalRequest request,
+                                      @RequestParam(defaultValue = "false") boolean confirmed) {
+        return ApiMapper.toRentalResponse(rentalService.startDirect(request, confirmed));
     }
 
-    @PostMapping("/{id}/finish")
-    public Rental finish(@PathVariable Long id) {
-        return rentalService.finish(id);
+    @PatchMapping("/{id}/finish")
+    public RentalResponse finish(@PathVariable Long id) {
+        return ApiMapper.toRentalResponse(rentalService.finish(id));
     }
 
-    @PostMapping("/{id}/void")
-    public Rental voidRental(@PathVariable Long id) {
-        return rentalService.voidRental(id);
+    @PatchMapping("/{id}/void")
+    public RentalResponse voidRental(@PathVariable Long id) {
+        return ApiMapper.toRentalResponse(rentalService.voidRental(id));
     }
 }

@@ -11,6 +11,9 @@ import org.springframework.data.repository.query.Param;
 
 public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
 
+    // Listado del back-office: oculta los vehiculos dados de baja (RETIRED), RN15.
+    List<Vehicle> findByStatusNot(VehicleStatus status);
+
     /**
      * Vehicles available to reserve for the range [startDate, endDate): status AVAILABLE and with
      * no overlapping non-cancelled reservation. Used by the public reservation form (E5).

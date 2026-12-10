@@ -22,3 +22,6 @@ Thumbs.db
 application.properties
 application-local.properties
 .env
+
+### Material de trabajo local (no versionar) ###
+Ideas/

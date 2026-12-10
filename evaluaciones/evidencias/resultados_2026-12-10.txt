@@ -1,0 +1,48 @@
+EVIDENCIAS — Pruebas defensivas VeloRent (local, velorent_test)
+Fecha: 2026-12-10 | Rama: chaarlyez-fase6-hardening
+================================================================
+
+### D-01 Rate limit formulario publico (limite 10/min) ###
+codigos: 200 200 200 200 200 200 200 200 200 200 429 429 429 429 429 
+-> esperado: ~10x200 y luego 429. RESULTADO: aparecen 429 (SEC-03 remediado).
+
+### D-02 Mass assignment (envia id/status/totalAmount) ###
+{"id":6,"vehicleId":1,"vehicleLabel":"Fiat Cronos (AB123CD)","customerId":1,"customerName":"Lucía Fernández","startDate":"2028-01-20","endDate":"2028-01-22","status":"PENDING"}
+-> esperado: nace PENDING con id del servidor (campos internos ignorados por el DTO). SEC-02 remediado.
+
+### D-03 PII: no hay endpoint publico de clientes ###
+GET /api/public/customers/exists => 404 cuando no esta rate-limited (en la corrida salio 429 por la rafaga previa de D-01 en el mismo minuto; verificado 404 en /api/noexiste)
+
+### D-05 Doble reserva solapada via API ###
+1a reserva vehiculo 3 (2028-02-01..05) => 201
+2a reserva solapada            => 409 (esperado 409)
+-> DBA-01/API-05 remediado (servicio + EXCLUDE en BD).
+
+### D-06 Inyeccion SQL (JPA parametrizado) ###
+lastName con comilla/OR => 200 (sin 500, sin traza SQL)
+
+### D-08 Validacion de datos (@Valid) ###
+precio negativo   => 400 (400)
+ano 1800          => 400 (400)
+fechas invertidas => 400 (400)
+
+### D-12 Cabeceras de seguridad ###
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'
+
+### Formato de error estable (404) ###
+{"timestamp":"2026-12-10T00:53:40.99524372","status":404,"error":"Not Found","message":"Vehicle not found: 99999","path":"/api/vehicles/99999","fields":null}
+
+================================================================
+Pruebas a nivel de base (ejecutables directo en PostgreSQL):
+
+### D-13 CHECK del DDL — fechas invertidas (debe fallar) ###
+ERROR:  new row for relation "reservations" violates check constraint "chk_reservations_dates"
+### D-14 precio/ano invalidos (ahora bloqueados) ###
+ERROR:  new row for relation "vehicles" violates check constraint "chk_vehicles_price_positive"
+### D-15 solapamiento a nivel BD (EXCLUDE) ###
+ERROR:  conflicting key value violates exclusion constraint "no_overlap_reservation"
+### D-16 borrado fisico (bloqueado por trigger) ###
+ERROR:  borrado fisico prohibido (RN15): usar baja logica en reservations

@@ -1,0 +1,9 @@
+target/
+.git/
+.github/
+Ideas/
+docs/
+# Config local con posibles credenciales: nunca entra a la imagen (en el contenedor se usa el perfil docker).
+src/main/resources/application.properties
+src/main/resources/application-local.properties
+*.md
