@@ -33,7 +33,7 @@ Fase 5 o deuda explícita documentada).
 | SPA-03 / DOC-03 docs Fase 6 | ✅ | `docs/06-programa-funcional/01..04` |
 | SPA-04 / DOC-04 / OC-02 CLAUDE.md desactualizado | ✅ | Actualizado (estado Fase 6, paquete `com.vehiclerental`) |
 | REQ-01 requisitos sin implementar | ✅ | Implementados; criterios mapeados a tests |
-| REQ-02 RNF03 sin medición | 🟡 | Límites Tomcat/Hikari configurados; script D-10/D-11 listo para medir p95 bajo carga |
+| REQ-02 RNF03 sin medición | ✅ | Medido con 306 vehículos / 3.007 reservas: p95 < 2 s en todos los escenarios (c=10/50/100). Evidencia `evidencias/rendimiento_rnf03_2026-12-10.txt` |
 | REQ-03 criterios↔tests | ✅ | Matriz en `03-pruebas.md` §2 |
 | REQ-04 decisiones 4–12 | ✅ | Implementadas (arquitectura §6) |
 | REQ-05 error redacción RF38 | ⬜ | Corrección de documento de Fase 2 (dueño del doc) |

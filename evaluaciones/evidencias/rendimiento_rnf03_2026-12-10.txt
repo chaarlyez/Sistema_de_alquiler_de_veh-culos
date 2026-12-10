@@ -1,0 +1,25 @@
+EVIDENCIA — RNF03 (listados y disponibilidad < 2 s) — prueba de carga D-10
+Fecha: 2026-12-10 | Base: velorent_test | Datos de volumen: 306 vehiculos, 3007 reservas
+Herramienta: curl + xargs -P (concurrencia). Tiempos en milisegundos (p50/p95/p99/max).
+Nota: el rate limit del formulario publico se subio solo para esta medicion, para medir el
+      costo real de la consulta (en operacion normal el limite por IP sigue activo, ver D-01).
+================================================================================
+=== GET /api/vehicles (306 filas) ===
+/api/vehicles                  c=10  n=300 ok=300 err=0  p50=   4.3ms p95=   5.2ms p99=   5.7ms max=   6.2ms
+/api/vehicles                  c=50  n=300 ok=300 err=0  p50=   6.0ms p95=  13.0ms p99=  16.6ms max=  17.8ms
+/api/vehicles                  c=100 n=300 ok=300 err=0  p50=   5.7ms p95=  11.2ms p99=  18.1ms max=  26.5ms
+=== GET /api/reservations (3007 filas) ===
+/api/reservations              c=10  n=300 ok=300 err=0  p50=  41.3ms p95=  51.1ms p99=  55.1ms max=  58.9ms
+/api/reservations              c=50  n=300 ok=300 err=0  p50= 189.9ms p95= 276.1ms p99= 347.1ms max= 353.1ms
+/api/reservations              c=100 n=300 ok=300 err=0  p50= 370.1ms p95= 414.0ms p99= 728.2ms max= 744.9ms
+=== GET /api/public/available-vehicles ===
+/api/public/available-vehicles c=10  n=300 ok=300 err=0  p50=   1.9ms p95=   3.3ms p99=   4.0ms max=   4.5ms
+/api/public/available-vehicles c=50  n=300 ok=300 err=0  p50=   2.4ms p95=   4.7ms p99=   6.0ms max=   8.9ms
+/api/public/available-vehicles c=100 n=300 ok=300 err=0  p50=   2.7ms p95=   5.1ms p99=   6.6ms max=   6.8ms
+================================================================================
+VEREDICTO: RNF03 CUMPLIDO. p95 < 2000 ms en los tres endpoints y en concurrencia 10/50/100.
+Sin errores 5xx en ningun escenario (300 peticiones por escenario).
+
+Recomendacion (deuda): paginar GET /api/reservations (Pageable). El listado completo de 3007
+filas sube a p95=414ms / max=745ms con 100 conexiones; sigue bajo el umbral, pero la paginacion
+lo mantendria plano a medida que crezca el historial.

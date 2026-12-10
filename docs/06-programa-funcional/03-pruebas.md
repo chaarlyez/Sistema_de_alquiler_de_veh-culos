@@ -54,9 +54,27 @@ Resumen:
 | D-15 solapamiento (BD) | dos filas | **rechazado** (EXCLUDE) |
 | D-16 borrado físico | se borraba | **bloqueado** (trigger) |
 
+## 4.1 Rendimiento (RNF03, prueba D-10)
+
+Medición de carga con datos de volumen (306 vehículos, 3.007 reservas) y concurrencia 10/50/100
+(300 peticiones por escenario). Evidencia completa en
+`evaluaciones/evidencias/rendimiento_rnf03_2026-12-10.txt`.
+
+| Endpoint | p95 @ c=100 | Veredicto |
+|---|---|---|
+| `GET /api/vehicles` (306 filas) | 11 ms | ✅ < 2 s |
+| `GET /api/reservations` (3.007 filas) | 414 ms (max 745 ms) | ✅ < 2 s |
+| `GET /api/public/available-vehicles` | 5 ms | ✅ < 2 s |
+
+**RNF03 cumplido** (p95 < 2 s en todos los escenarios, sin errores 5xx). Recomendación: paginar
+`GET /api/reservations` (`Pageable`) para que se mantenga plano al crecer el historial.
+
 ## 5. Cómo correrlas
 
 ```bash
 mvn test                              # unitarias
 bash evaluaciones/pruebas/defensivas.sh   # defensivas (requiere la app levantada en :8080)
 ```
+
+> La prueba de carga (RNF03) se corrió con `curl` + `xargs -P` sobre datos de volumen; el detalle
+> está en `evaluaciones/evidencias/rendimiento_rnf03_2026-12-10.txt`.
